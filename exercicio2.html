@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercício 2 - Cronômetro</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e0f2f1;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .cronometro {
+            background-color: #00796b;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 300px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-top: 0;
+        }
+
+        #visor {
+            background-color: white;
+            color: #004d40;
+            font-family: monospace;
+            font-size: 34px;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .botoes {
+            margin: 15px 0;
+        }
+
+        button {
+            height: 40px;
+            width: 90px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .iniciar { background-color: #43a047; }
+        .pausar  { background-color: #fb8c00; }
+        .parar   { background-color: #e53935; }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .atalhos {
+            font-size: 13px;
+            color: #b2dfdb;
+        }
+
+        h2 {
+            font-size: 16px;
+            text-align: left;
+            margin-bottom: 5px;
+        }
+
+        #listaPausas {
+            background-color: #004d40;
+            border-radius: 6px;
+            text-align: left;
+            font-family: monospace;
+            min-height: 30px;
+            margin: 0;
+            padding: 10px 10px 10px 35px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cronometro">
+        <h1>Cronômetro</h1>
+
+        <div id="visor">00:00:00.00</div>
+
+        <div class="botoes">
+            <button class="iniciar" onclick="iniciar()">Iniciar (I)</button>
+            <button class="pausar" onclick="pausar()">Pausar (P)</button>
+            <button class="parar" onclick="parar()">Parar (R)</button>
+        </div>
+
+        <div class="atalhos">Atalhos do teclado: I = iniciar, P = pausar, R = parar</div>
+
+        <h2>Pausas registradas</h2>
+        <ol id="listaPausas"></ol>
+    </div>
+
+    <script>
+        const visor = document.getElementById('visor');
+        const listaPausas = document.getElementById('listaPausas');
+
+        let estado = 'parado';
+        let horaInicio = 0;
+        let tempoAcumulado = 0;
+        let intervalo = null;
+
+        function calcularTempo() {
+            if (estado === 'rodando') {
+                return tempoAcumulado + (Date.now() - horaInicio);
+            } else {
+                return tempoAcumulado;
+            }
+        }
+
+        function formatarTempo(ms) {
+            const horas      = Math.floor(ms / 3600000);
+            const minutos    = Math.floor(ms / 60000) % 60;
+            const segundos   = Math.floor(ms / 1000) % 60;
+            const centesimos = Math.floor(ms / 10) % 100;
+
+            return doisDigitos(horas) + ':' +
+                   doisDigitos(minutos) + ':' +
+                   doisDigitos(segundos) + '.' +
+                   doisDigitos(centesimos);
+        }
+
+        function doisDigitos(numero) {
+            if (numero < 10) {
+                return '0' + numero;
+            } else {
+                return '' + numero;
+            }
+        }
+
+        function atualizarVisor() {
+            visor.textContent = formatarTempo(calcularTempo());
+        }
+
+        function iniciar() {
+            if (estado === 'rodando') {
+                return;
+            }
+
+            if (estado === 'parado') {
+                tempoAcumulado = 0;
+                listaPausas.innerHTML = '';
+            }
+
+            horaInicio = Date.now();
+            estado = 'rodando';
+
+            intervalo = setInterval(atualizarVisor, 10);
+        }
+
+        function pausar() {
+            if (estado !== 'rodando') {
+                return;
+            }
+
+            tempoAcumulado = calcularTempo();
+            estado = 'pausado';
+
+            clearInterval(intervalo);
+            atualizarVisor();
+
+            const item = document.createElement('li');
+            item.textContent = formatarTempo(tempoAcumulado);
+            listaPausas.appendChild(item);
+        }
+
+        function parar() {
+            if (estado === 'parado') {
+                return;
+            }
+
+            tempoAcumulado = calcularTempo();
+            estado = 'parado';
+
+            clearInterval(intervalo);
+            atualizarVisor();
+        }
+
+        document.addEventListener('keydown', function (evento) {
+            const tecla = evento.key.toLowerCase();
+
+            if (tecla === 'i') {
+                iniciar();
+            } else if (tecla === 'p') {
+                pausar();
+            } else if (tecla === 'r') {
+                parar();
+            }
+        });
+    </script>
+</body>
+</html>
