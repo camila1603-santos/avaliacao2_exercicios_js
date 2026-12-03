@@ -132,14 +132,14 @@
 
             <button class="salvar" onclick="salvarNota()">Salvar</button>
             <button class="excluir" id="botaoExcluir" onclick="excluirNota()">Excluir</button>
+
             <span id="mensagem"></span>
         </div>
     </div>
 
     <script>
         class Nota {
-            constructor(id, titulo, texto) {
-                this.id = id;
+            constructor(titulo, texto) {
                 this.titulo = titulo;
                 this.texto = texto;
             }
@@ -155,34 +155,14 @@
 
         const CHAVE = 'blocoDeNotas';
 
+        const dadosSalvos = JSON.parse(localStorage.getItem(CHAVE)) || [];
+
         let notas = [];
-        let idNotaAberta = null;
-
-        function carregarNotas() {
-            const textoJson = localStorage.getItem(CHAVE);
-
-            if (textoJson === null) {
-                notas = [];
-                return;
-            }
-
-            try {
-                const dados = JSON.parse(textoJson);
-
-                notas = [];
-                for (let i = 0; i < dados.length; i++) {
-                    const nota = new Nota(dados[i].id, dados[i].titulo, dados[i].texto);
-                    notas.push(nota);
-                }
-            } catch (erro) {
-                notas = [];
-            }
+        for (let i = 0; i < dadosSalvos.length; i++) {
+            notas.push(new Nota(dadosSalvos[i].titulo, dadosSalvos[i].texto));
         }
 
-        function guardarNotas() {
-            const textoJson = JSON.stringify(notas);
-            localStorage.setItem(CHAVE, textoJson);
-        }
+        let posicaoAberta = null;
 
         function mostrarLista() {
             listaNotas.innerHTML = '';
@@ -194,44 +174,25 @@
             }
 
             for (let i = 0; i < notas.length; i++) {
-                const nota = notas[i];
-
                 const item = document.createElement('li');
-                item.textContent = nota.titulo;
+                item.textContent = notas[i].titulo;
 
-                if (nota.id === idNotaAberta) {
+                if (i === posicaoAberta) {
                     item.className = 'selecionada';
                 }
 
                 item.onclick = function () {
-                    abrirNota(nota.id);
+                    abrirNota(i);
                 };
 
                 listaNotas.appendChild(item);
             }
         }
 
-        function procurarPosicao(id) {
-            for (let i = 0; i < notas.length; i++) {
-                if (notas[i].id === id) {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        function abrirNota(id) {
-            const posicao = procurarPosicao(id);
-
-            if (posicao === -1) {
-                return;
-            }
-
-            const nota = notas[posicao];
-
-            idNotaAberta = nota.id;
-            campoTitulo.value = nota.titulo;
-            campoTexto.value = nota.texto;
+        function abrirNota(posicao) {
+            posicaoAberta = posicao;
+            campoTitulo.value = notas[posicao].titulo;
+            campoTexto.value = notas[posicao].texto;
 
             tituloEditor.textContent = 'Editando nota';
             botaoExcluir.style.display = 'inline-block';
@@ -241,7 +202,7 @@
         }
 
         function novaNota() {
-            idNotaAberta = null;
+            posicaoAberta = null;
             campoTitulo.value = '';
             campoTexto.value = '';
 
@@ -266,42 +227,39 @@
                 titulo = 'Sem título';
             }
 
-            if (idNotaAberta === null) {
-                const nota = new Nota(Date.now(), titulo, texto);
-                notas.push(nota);
-                idNotaAberta = nota.id;
+            if (posicaoAberta === null) {
+                notas.push(new Nota(titulo, texto));
+                posicaoAberta = notas.length - 1;
             } else {
-                const posicao = procurarPosicao(idNotaAberta);
-                notas[posicao].titulo = titulo;
-                notas[posicao].texto = texto;
+                notas[posicaoAberta].titulo = titulo;
+                notas[posicaoAberta].texto = texto;
             }
 
-            guardarNotas();
-            abrirNota(idNotaAberta);
+            localStorage.setItem(CHAVE, JSON.stringify(notas));
+
+            abrirNota(posicaoAberta);
             mensagem.textContent = 'Nota salva!';
         }
 
         function excluirNota() {
-            if (idNotaAberta === null) {
+            if (posicaoAberta === null) {
                 return;
             }
 
-            const posicao = procurarPosicao(idNotaAberta);
-
-            const confirmou = confirm('Tem certeza que deseja excluir a nota "' + notas[posicao].titulo + '"?');
+            const confirmou = confirm('Tem certeza que deseja excluir a nota "' + notas[posicaoAberta].titulo + '"?');
 
             if (confirmou === false) {
                 return;
             }
 
-            notas.splice(posicao, 1);
+            notas.splice(posicaoAberta, 1);
 
-            guardarNotas();
+            localStorage.setItem(CHAVE, JSON.stringify(notas));
+
             novaNota();
             mensagem.textContent = 'Nota excluída.';
         }
 
-        carregarNotas();
         novaNota();
     </script>
 </body>
