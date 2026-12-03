@@ -93,12 +93,6 @@
             color: #cfd8dc;
             margin: 4px 0;
         }
-
-        .filme button {
-            font-size: 13px;
-            padding: 7px 10px;
-            margin-top: 8px;
-        }
     </style>
 </head>
 <body>
@@ -139,7 +133,7 @@
                 resultados.innerHTML = '';
 
                 if (dados.Response === 'False') {
-                    mensagem.textContent = traduzirErro(dados.Error);
+                    mensagem.textContent = 'A busca não deu certo: ' + dados.Error;
                     return;
                 }
 
@@ -151,18 +145,6 @@
                 }
             } catch (erro) {
                 mensagem.textContent = 'Erro ao buscar. Verifique sua conexão com a internet.';
-            }
-        }
-
-        function traduzirErro(erro) {
-            if (erro === 'Movie not found!') {
-                return 'Nenhum filme encontrado.';
-            } else if (erro === 'Too many results.') {
-                return 'Muitos resultados. Digite um nome mais completo.';
-            } else if (erro === 'Request limit reached!') {
-                return 'A chave da API atingiu o limite de buscas de hoje. Tente mais tarde ou use outra chave.';
-            } else {
-                return 'Erro: ' + erro;
             }
         }
 
@@ -190,49 +172,7 @@
             ano.textContent = 'Ano: ' + filme.Year;
             cartao.appendChild(ano);
 
-            const botao = document.createElement('button');
-            botao.textContent = 'Ver detalhes';
-            botao.onclick = function () {
-                buscarDetalhes(filme.imdbID, cartao, botao);
-            };
-            cartao.appendChild(botao);
-
             resultados.appendChild(cartao);
-        }
-
-        async function buscarDetalhes(imdbID, cartao, botao) {
-            botao.textContent = 'Carregando...';
-            botao.disabled = true;
-
-            const url = URL_API + '&i=' + imdbID;
-
-            try {
-                const resposta = await fetch(url);
-                const dados = await resposta.json();
-
-                if (dados.Response === 'False') {
-                    botao.textContent = 'Detalhes indisponíveis';
-                    return;
-                }
-
-                botao.remove();
-
-                adicionarLinha(cartao, 'Gênero: ' + dados.Genre);
-                adicionarLinha(cartao, 'Duração: ' + dados.Runtime);
-                adicionarLinha(cartao, 'Direção: ' + dados.Director);
-                adicionarLinha(cartao, 'Elenco: ' + dados.Actors);
-                adicionarLinha(cartao, 'Nota IMDb: ' + dados.imdbRating);
-                adicionarLinha(cartao, 'Sinopse: ' + dados.Plot);
-            } catch (erro) {
-                botao.textContent = 'Erro. Tentar de novo';
-                botao.disabled = false;
-            }
-        }
-
-        function adicionarLinha(cartao, texto) {
-            const linha = document.createElement('p');
-            linha.textContent = texto;
-            cartao.appendChild(linha);
         }
 
         campoBusca.addEventListener('keydown', function (evento) {
